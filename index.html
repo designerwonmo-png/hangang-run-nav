@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b1a2b">
+<title>한강 런 내비</title>
+<style>
+:root{--bg:#0b1a2b;--ink:#eef3f8;--sub:#93a7bc;--card:#12263d;--go:#c8f04a;--x:#ff8a6b;--line:#22405e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 28px}
+h1{font-size:26px;line-height:1.1;margin:0}
+.lead{color:var(--sub);margin:6px 0 16px;font-size:14px}
+button{font:inherit;font-weight:900;border:0;border-radius:20px;cursor:pointer;min-height:44px;color:var(--bg);background:var(--go)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#auto{width:100%;padding:20px;font-size:22px;line-height:1.2}
+#auto small{display:block;font-size:14px;font-weight:700;opacity:.75;margin-top:4px}
+.res{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:12px;display:none}
+.res.on{display:block}
+.res .t{font-weight:800;font-size:18px;word-break:keep-all}
+.res .s{color:var(--sub);font-size:14px;margin-top:2px}
+.app{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.app a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-weight:900;text-decoration:none;color:var(--bg);background:var(--go)}
+.app a.n{background:#03c75a;color:#fff}
+.app a.k{background:#fee500;color:#191919}
+h2{font-size:16px;margin:22px 0 8px;color:var(--sub)}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px}
+li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .i{font-weight:900;color:var(--sub);text-align:center}
+li .nm{font-weight:700;word-break:keep-all}
+li .nm small{display:block;color:var(--sub);font-weight:500;font-size:12px}
+li.x .nm{color:var(--x)}
+li.seg{background:#0e2034;color:var(--sub);font-size:13px;font-weight:800;grid-template-columns:1fr;padding:8px 12px}
+li button{font-size:13px;padding:0 12px;min-height:40px;border-radius:12px;background:var(--line);color:var(--ink)}
+.st{font-size:13px;color:var(--sub);margin-top:8px;min-height:1.4em}
+.note{font-size:12px;color:var(--sub);margin-top:16px}
+</style></head><body><div class="wrap">
+<h1>금호 한강 루프 내비</h1>
+<p class="lead">지금 내 위치에서 남은 코스를 이어서 안내해요 · 약 27~30km</p>
+<button id="auto" type="button">내 위치에서 이어서 안내<small>가장 가까운 다음 지점을 자동으로 찾아요</small></button>
+<div class="st" id="st" aria-live="polite"></div>
+<div class="res" id="res"><div class="t" id="rt"></div><div class="s" id="rs"></div>
+<div class="app"><a class="k" id="lk" href="#">카카오맵으로 열기</a><a class="n" id="ln" href="#">네이버지도로 열기</a></div></div>
+<h2>지점을 직접 골라서 시작</h2>
+<ol id="cps"></ol>
+<p class="note">경유지는 한강공원 화장실·나들목 좌표예요. 안내 앱에서 경로 종류는 '최단거리'가 강변에 가장 잘 붙어요. 잠수교는 수위가 높으면 통제돼요.</p>
+</div>
+<script>
+{
+// [name, lat, lng, segment, note]
+const CP=[
+["금호나들목(출발)",37.54399,127.02423,1,"출발"],
+["이촌5 화장실",37.51895,126.99336,1,"여기서 잠수교 건너기"],
+["반포2 화장실",37.51319,127.00231,1,"반포 급수"],
+["압구정나들목",37.5312,127.04263,1,""],
+["청담나들목",37.5219,127.06232,1,""],
+["잠실5 만남의광장 화장실",37.51816,127.08431,1,""],
+["잠실나루 화장실",37.52736,127.10585,1,"잠실 급수 · 1구간 끝"],
+["뚝섬3 화장실",37.52716,127.08063,2,"잠실철교 건넌 뒤"],
+["뚝섬16 화장실",37.53486,127.05315,2,"뚝섬 급수"],
+["뚝섬17 화장실",37.54221,127.02851,2,""],
+["금호나들목(도착)",37.54399,127.02423,2,"도착"]];
+const $=id=>document.getElementById(id);
+const rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))};
+const segEnd=i=>CP[i][3]===1?6:10; // index of segment end
+// remaining points from index i to its segment end, max 6 (5 vias + end)
+function plan(i){return CP.slice(i,i+6).map((c,k)=>({c,idx:i+k}))}
+function kakao(cur,pts){const parts=[["내위치",cur[0],cur[1]],...pts.map(p=>[p.c[0].replace(/[()·\s]/g,''),p.c[1],p.c[2]])];return "https://map.kakao.com/link/by/walk/"+parts.map(p=>encodeURIComponent(p[0])+","+p[1]+","+p[2]).join("/")}
+function naver(pts){const d=pts[pts.length-1].c,v=pts.slice(0,-1);let q=`dlat=${d[1]}&dlng=${d[2]}&dname=${encodeURIComponent(d[0])}`;v.forEach((p,k)=>{q+=`&v${k+1}lat=${p.c[1]}&v${k+1}lng=${p.c[2]}&v${k+1}name=${encodeURIComponent(p.c[0])}`});return "nmap://route/walk?"+q+"&appname=hangang.runnav"}
+let progress=0;try{progress=+localStorage.getItem('hgnav')||0}catch(e){}
+function show(i,cur){
+ const pts=plan(i);const end=pts[pts.length-1].c;
+ $('rt').textContent=pts.length>1?`다음: ${CP[i][0]} → … → ${end[0]}`:`다음: ${end[0]}`;
+ $('rs').textContent=`${CP[i][3]}구간부터 · 경유 ${pts.length-1}곳`+(CP[i][4]?` · ${CP[i][4]}`:'');
+ $('lk').href=kakao(cur,pts);$('ln').href=naver(pts);$('res').classList.add('on');
+ try{localStorage.setItem('hgnav',String(i))}catch(e){}
+}
+function locate(cb){
+ if(!('geolocation' in navigator)){$('st').textContent='이 브라우저는 위치를 지원하지 않아요';return}
+ $('st').textContent='위치 확인 중…';
+ navigator.geolocation.getCurrentPosition(p=>{$('st').textContent='현재 위치 확인 (정확도 약 '+Math.round(p.coords.accuracy)+'m)';cb([p.coords.latitude,p.coords.longitude])},
+  e=>{$('st').textContent=e.code===1?'위치 권한이 꺼져 있어요. 설정에서 이 브라우저의 위치 접근을 허용해 주세요':'위치를 받지 못했어요. 아래 목록에서 지점을 직접 골라 주세요'},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+}
+// pick next checkpoint: nearest leg (k→k+1) of the loop; target its end.
+const xy=p=>[rad(p[1])*6371000*Math.cos(rad(37.53)),rad(p[0])*6371000];
+function nextFrom(cur){
+ const q=xy(cur);let best=1,bd=1e12;
+ for(let k=0;k<CP.length-1;k++){
+  const A=xy([CP[k][1],CP[k][2]]),B=xy([CP[k+1][1],CP[k+1][2]]);
+  const vx=B[0]-A[0],vy=B[1]-A[1],L=vx*vx+vy*vy;let t=L?((q[0]-A[0])*vx+(q[1]-A[1])*vy)/L:0;t=Math.max(0,Math.min(1,t));
+  let d=Math.hypot(q[0]-(A[0]+t*vx),q[1]-(A[1]+t*vy));
+  if(k===0&&progress>5)d+=3000; if(k===CP.length-2&&progress<6)d+=3000;
+  if(d<bd){bd=d;best=k+1}}
+ if(best<CP.length-1&&hav(cur,[CP[best][1],CP[best][2]])<150)best++;
+ return best;
+}
+$('auto').addEventListener('click',()=>locate(cur=>{const i=nextFrom(cur);progress=i;show(i,cur)}));
+$('cps').innerHTML=CP.map((c,i)=>(i===0?'<li class="seg">1구간 · 금호 → 잠수교 → 남단 → 잠실</li>':'')+(i===7?'<li class="seg">2구간 · 잠실철교 → 북단 → 금호</li>':'')+`<li class="${/건너/.test(c[4])?'x':''}"><span class="i">${i}</span><span class="nm">${c[0]}${c[4]?`<small>${c[4]}</small>`:''}</span>${i>0?`<button type="button" data-i="${i}">여기로</button>`:'<span></span>'}</li>`).join('');
+$('cps').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;locate(cur=>show(i,cur))});
+}
+</script></body></html>
