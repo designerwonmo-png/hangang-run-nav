@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f3ecd3">
+<title>runway</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="runway">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ecd3;--paper:#f8f1d8;--ink:#141414;--sub:#6f6a5c;--black:#111;--orange:#e9875e;--yellow:#f3d65a;--green:#bcd98c;--blue:#aec8ea;--hl:#f1d35a;--chip:#e8e0c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 120px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--chip);font-weight:600;font-size:14px;white-space:nowrap}
+.chip.out{background:none;border:1.5px solid var(--ink)}
+.chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11px;padding:0 6px}
+.hero{background:var(--black);color:#fff;border-radius:34px;padding:26px 22px 22px;margin-top:14px}
+.hero h1{font:600 clamp(44px,13vw,60px)/1 Montserrat,Pretendard,sans-serif;margin:0;letter-spacing:-.02em}
+.hero p{color:#bdb7a6;margin:12px 0 18px;font-size:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs span{cursor:pointer;flex:none;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #5a5a5a;display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#d8d2c0}
+.tabs span.on{border-color:#fff;color:#fff}
+.tabs i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2b2b2b;font-size:11px}
+.cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:12px 18px 12px 12px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:72px}
+.cta .plus{flex:none;width:52px;height:52px;border-radius:50%;background:var(--black);color:#fff;display:grid;place-items:center;font-size:28px;line-height:1}
+.cta b{display:block;font-size:18px}.cta small{color:var(--sub);font-size:13px}
+.cta:focus-visible,.go:focus-visible,.app a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.st{font-size:13px;color:var(--sub);margin:10px 6px 0;min-height:1.4em}
+.res{display:none;background:var(--paper);border-radius:30px;padding:20px;margin-top:12px}
+.res.on{display:block}
+.res .lab{font-size:13px;color:var(--sub);font-weight:600}
+.res .t{font-size:20px;font-weight:700;line-height:1.55;margin-top:6px;word-break:keep-all}
+.res .t mark{background:var(--hl);border-radius:6px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:inherit}
+.res .s{color:var(--sub);font-size:14px;margin-top:6px}
+.app{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.app a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:999px;background:var(--black);color:#fff;text-decoration:none;font-weight:700}
+.app a i{width:10px;height:10px;border-radius:50%}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 10px}
+.sec h2{font-size:18px;margin:0}.sec span{font-size:13px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;border-radius:30px;padding:16px 14px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+.card::before{content:"";position:absolute;top:8px;left:50%;width:22px;height:3px;border-radius:2px;background:rgba(0,0,0,.35);transform:translateX(-50%)}
+.card .n{font:600 13px Montserrat,sans-serif;opacity:.6}
+.card .nm{font-weight:700;font-size:16px;line-height:1.25;word-break:keep-all;margin-top:2px}
+.card .no{font-size:12px;opacity:.75;margin-top:4px;word-break:keep-all}
+.card .row{display:flex;justify-content:flex-end;margin-top:10px}
+.go{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.go svg{width:18px;height:18px}
+.c1{background:var(--orange)}.c2{background:var(--yellow)}.c3{background:var(--paper)}.c4{background:var(--green)}.c5{background:var(--blue)}
+.card.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:84px;gap:12px}
+.card.wide .em{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 16px Montserrat,sans-serif}
+.card.wide .tx{flex:1}
+.pill{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:14px;font-weight:700}
+.pill span{height:32px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);display:inline-flex;align-items:center}
+.note{font-size:13px;color:var(--sub);margin:22px 6px 0;line-height:1.6}
+.note mark{background:var(--hl);border-radius:4px;padding:0 3px;color:inherit}
+.fab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px;border-radius:999px;background:rgba(243,236,211,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.fab button{width:60px;height:60px;border-radius:50%;border:0;background:var(--black);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.fab span{font-weight:700;font-size:14px;padding-right:14px}
+@media (prefers-reduced-motion:no-preference){.res.on{animation:up .35s ease}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style></head><body><div class="wrap">
+<div class="top"><span class="chip out">runway</span><span class="chip">27–30km <b>11</b></span></div>
+<section class="hero">
+<h1>Han River<br>Loop</h1>
+<p>금호나들목에서 출발해 잠수교와 잠실철교로 건너는 한강 루프 내비</p>
+<div class="tabs" role="tablist"><span class="on" role="tab" tabindex="0" data-f="0">전체 <i>11</i></span><span role="tab" tabindex="0" data-f="1">1구간 · 잠실까지</span><span role="tab" tabindex="0" data-f="2">2구간 · 금호까지</span></div>
+<button class="cta" id="auto" type="button"><span class="plus">+</span><span><b>내 위치에서 이어서 안내</b><small>가장 가까운 다음 지점을 자동으로 찾아요</small></span></button>
+</section>
+<div class="st" id="st" aria-live="polite"></div>
+<div class="res" id="res"><div class="lab">다음 목적지</div><div class="t" id="rt"></div><div class="s" id="rs"></div>
+<div class="app"><a id="lk" href="#"><i style="background:#fee500"></i>카카오맵</a><a id="ln" href="#"><i style="background:#03c75a"></i>네이버지도</a></div></div>
+<div class="sec"><h2>체크포인트</h2><span>눌러서 그 지점부터 안내</span></div>
+<div class="grid" id="cps"></div>
+<p class="note">경유지는 한강공원 <mark>화장실·나들목</mark> 좌표예요. 카카오맵에서는 경로 종류를 <mark>최단거리</mark>로 고르면 강변에 가장 잘 붙어요. 잠수교는 수위가 높으면 통제돼요.</p>
+</div>
+<div class="fab"><button type="button" id="fab" aria-label="내 위치에서 이어서 안내">+</button><span>이어서 안내</span></div>
+<script>
+{
+// [name, lat, lng, segment, note]
+const CP=[
+["금호나들목(출발)",37.54399,127.02423,1,"출발"],
+["이촌5 화장실",37.51895,126.99336,1,"여기서 잠수교 건너기"],
+["반포2 화장실",37.51319,127.00231,1,"반포 급수"],
+["압구정나들목",37.5312,127.04263,1,""],
+["청담나들목",37.5219,127.06232,1,""],
+["잠실5 만남의광장 화장실",37.51816,127.08431,1,""],
+["잠실나루 화장실",37.52736,127.10585,1,"잠실 급수 · 1구간 끝"],
+["뚝섬3 화장실",37.52716,127.08063,2,"잠실철교 건넌 뒤"],
+["뚝섬16 화장실",37.53486,127.05315,2,"뚝섬 급수"],
+["뚝섬17 화장실",37.54221,127.02851,2,""],
+["금호나들목(도착)",37.54399,127.02423,2,"도착"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))};
+const segEnd=i=>CP[i][3]===1?6:10; // index of segment end
+// remaining points from index i to its segment end, max 6 (5 vias + end)
+function plan(i){return CP.slice(i,i+6).map((c,k)=>({c,idx:i+k}))}
+function kakao(cur,pts){const parts=[["내위치",cur[0],cur[1]],...pts.map(p=>[p.c[0].replace(/[()·\s]/g,''),p.c[1],p.c[2]])];return "https://map.kakao.com/link/by/walk/"+parts.map(p=>encodeURIComponent(p[0])+","+p[1]+","+p[2]).join("/")}
+function naver(pts){const d=pts[pts.length-1].c,v=pts.slice(0,-1);let q=`dlat=${d[1]}&dlng=${d[2]}&dname=${encodeURIComponent(d[0])}`;v.forEach((p,k)=>{q+=`&v${k+1}lat=${p.c[1]}&v${k+1}lng=${p.c[2]}&v${k+1}name=${encodeURIComponent(p.c[0])}`});return "nmap://route/walk?"+q+"&appname=hangang.runnav"}
+let progress=0;try{progress=+localStorage.getItem('hgnav')||0}catch(e){}
+function show(i,cur){
+ const pts=plan(i);const end=pts[pts.length-1].c;
+ $('rt').innerHTML=pts.length>1?`<mark>${esc(CP[i][0])}</mark> 부터 → ${esc(end[0])}`:`<mark>${esc(end[0])}</mark>`;
+ $('rs').textContent=`${CP[i][3]}구간부터 · 경유 ${pts.length-1}곳`+(CP[i][4]?` · ${CP[i][4]}`:'');
+ $('lk').href=kakao(cur,pts);$('ln').href=naver(pts);$('res').classList.add('on');$('res').scrollIntoView({behavior:'smooth',block:'center'});
+ try{localStorage.setItem('hgnav',String(i))}catch(e){}
+}
+function locate(cb){
+ if(!('geolocation' in navigator)){$('st').textContent='이 브라우저는 위치를 지원하지 않아요';return}
+ $('st').textContent='위치 확인 중…';
+ navigator.geolocation.getCurrentPosition(p=>{$('st').textContent='현재 위치 확인 (정확도 약 '+Math.round(p.coords.accuracy)+'m)';cb([p.coords.latitude,p.coords.longitude])},
+  e=>{$('st').textContent=e.code===1?'위치 권한이 꺼져 있어요. 설정에서 이 브라우저의 위치 접근을 허용해 주세요':'위치를 받지 못했어요. 아래 목록에서 지점을 직접 골라 주세요'},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+}
+// pick next checkpoint: nearest leg (k→k+1) of the loop; target its end.
+const xy=p=>[rad(p[1])*6371000*Math.cos(rad(37.53)),rad(p[0])*6371000];
+function nextFrom(cur){
+ const q=xy(cur);let best=1,bd=1e12;
+ for(let k=0;k<CP.length-1;k++){
+  const A=xy([CP[k][1],CP[k][2]]),B=xy([CP[k+1][1],CP[k+1][2]]);
+  const vx=B[0]-A[0],vy=B[1]-A[1],L=vx*vx+vy*vy;let t=L?((q[0]-A[0])*vx+(q[1]-A[1])*vy)/L:0;t=Math.max(0,Math.min(1,t));
+  let d=Math.hypot(q[0]-(A[0]+t*vx),q[1]-(A[1]+t*vy));
+  if(k===0&&progress>5)d+=3000; if(k===CP.length-2&&progress<6)d+=3000;
+  if(d<bd){bd=d;best=k+1}}
+ if(best<CP.length-1&&hav(cur,[CP[best][1],CP[best][2]])<150)best++;
+ return best;
+}
+$('auto').addEventListener('click',()=>locate(cur=>{const i=nextFrom(cur);progress=i;show(i,cur)}));
+const COL=['c3','c1','c2','c4','c5','c1','c2','c4','c5','c1','c3'];
+$('cps').innerHTML=CP.map((c,i)=>{
+ const head=i===0?'<div class="pill" data-seg="1"><span>1구간</span>금호 → 잠수교 → 남단 → 잠실</div>':i===7?'<div class="pill" data-seg="2"><span>2구간</span>잠실철교 → 북단 → 금호</div>':'';
+ if(i===0||i===CP.length-1)return head+`<div class="card wide ${COL[i]}" data-seg="${c[3]}"><span class="em">${i===0?'S':'F'}</span><div class="tx"><div class="nm">${esc(c[0])}</div><div class="no">${esc(c[4])}</div></div>${i>0?`<button class="go" type="button" data-i="${i}" aria-label="${esc(c[0])}로 안내"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button>`:''}</div>`;
+ return head+`<div class="card ${COL[i]}" data-seg="${c[3]}"><div><div class="n">${String(i).padStart(2,'0')}</div><div class="nm">${esc(c[0])}</div>${c[4]?`<div class="no">${esc(c[4])}</div>`:''}</div><div class="row"><button class="go" type="button" data-i="${i}" aria-label="${esc(c[0])}부터 안내"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div></div>`;
+}).join('');
+$('fab').addEventListener('click',()=>$('auto').click());
+document.querySelectorAll('.tabs span').forEach(s=>{const f=()=>{document.querySelectorAll('.tabs span').forEach(x=>x.classList.toggle('on',x===s));const v=s.dataset.f;document.querySelectorAll('#cps [data-seg]').forEach(el=>el.style.display=(v==='0'||el.dataset.seg===v)?'':'none');document.querySelector('.sec').scrollIntoView({behavior:'smooth'})};s.addEventListener('click',f);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+$('cps').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;locate(cur=>show(i,cur))});
+}
+</script></body></html>
