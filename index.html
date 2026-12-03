@@ -111,7 +111,7 @@ input[type=range]{width:100%;accent-color:#111;height:32px}
 <div class="banner" id="banner"><b>공유받은 코스예요</b><button type="button" id="saveShared">내 코스에 저장</button></div>
 <div class="st" id="st" aria-live="polite"></div>
 <div class="res" id="res"><div class="lab">다음 목적지</div><div class="t" id="rt"></div><div class="s" id="rs"></div>
-<div class="app"><a id="ln" href="#"><i style="background:#03c75a"></i>네이버지도</a><a id="lk" href="#"><i style="background:#fee500"></i>카카오맵</a></div><div class="s" style="margin-top:10px">앱이 열리면 <b>도보 길안내 시작</b>을 누르세요. 출발지는 앱에서 현재 위치로 잡혀요.</div></div>
+<div class="app"><a id="ln" href="#" style="grid-column:1/-1;min-height:60px;font-size:17px"><i style="background:#03c75a"></i>네이버지도로 길안내 시작</a></div><a id="lk" href="#" style="display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--sub)">카카오맵에서 경로만 보기</a><div class="s" style="margin-top:10px">네이버지도가 열리면 <b>안내 시작</b>을 누르세요. 출발지는 현재 위치로 잡혀요.</div></div>
 <div class="mapc"><svg id="map" role="img" aria-label="코스 지도"></svg></div>
 <div class="sec"><h2>체크포인트</h2><span>↗ 눌러서 그 지점부터 안내</span></div>
 <div class="grid" id="cps"></div>
@@ -348,11 +348,11 @@ function nextFrom(c,cur){
  return best;
 }
 function show(i,cur){
- const c=active(),P=c.pts,pts=P.slice(i,i+3),end=pts[pts.length-1];
+ const c=active(),P=c.pts,pts=P.slice(i,i+6),end=pts[pts.length-1];
  $('rt').innerHTML=pts.length>1?`<mark>${esc(P[i][0])}</mark> 부터 → ${esc(end[0])}`:`<mark>${esc(end[0])}</mark>`;
  const more=P.length-(i+pts.length);
  $('rs').textContent=`경유 ${pts.length-1}곳`+(P[i][4]?` · ${P[i][4]}`:'')+(more>0?` · 이 안내가 끝나면 다시 눌러요 (남은 지점 ${more}곳)`:'');
- $('lk').href=kakaoApp(pts);$('lk').dataset.web=kakao(cur,pts);$('ln').href=naver(pts);
+ $('lk').href=kakao(cur,pts);$('lk').dataset.web='';$('ln').href=naver(pts);
  $('res').classList.add('on');$('res').scrollIntoView({behavior:'smooth',block:'center'});
  LS.set('runway.prog.'+c.id,i);drawMap();
 }
