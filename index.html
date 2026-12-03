@@ -111,7 +111,7 @@ input[type=range]{width:100%;accent-color:#111;height:32px}
 <div class="banner" id="banner"><b>공유받은 코스예요</b><button type="button" id="saveShared">내 코스에 저장</button></div>
 <div class="st" id="st" aria-live="polite"></div>
 <div class="res" id="res"><div class="lab">다음 목적지</div><div class="t" id="rt"></div><div class="s" id="rs"></div>
-<div class="app"><a id="lk" href="#"><i style="background:#fee500"></i>카카오맵</a><a id="ln" href="#"><i style="background:#03c75a"></i>네이버지도</a></div></div>
+<div class="app"><a id="ln" href="#"><i style="background:#03c75a"></i>네이버지도</a><a id="lk" href="#"><i style="background:#fee500"></i>카카오맵</a></div><div class="s" style="margin-top:10px">앱이 열리면 <b>도보 길안내 시작</b>을 누르세요. 출발지는 앱에서 현재 위치로 잡혀요.</div></div>
 <div class="mapc"><svg id="map" role="img" aria-label="코스 지도"></svg></div>
 <div class="sec"><h2>체크포인트</h2><span>↗ 눌러서 그 지점부터 안내</span></div>
 <div class="grid" id="cps"></div>
@@ -324,6 +324,7 @@ const all=()=>[BUILTIN,...saved,...(shared?[shared]:[])];
 const active=()=>all().find(c=>c.id===activeId)||BUILTIN;
 // ---- links
 const kakao=(cur,pts)=>"https://map.kakao.com/link/by/walk/"+[["내위치",cur[0],cur[1]],...pts.map(p=>[p[0].replace(/[()·\s/]/g,''),p[1],p[2]])].map(p=>encodeURIComponent(p[0])+","+p[1]+","+p[2]).join("/");
+function kakaoApp(pts){const d=pts[pts.length-1],v=pts.slice(0,-1).slice(0,2);let q=`ep=${d[1]},${d[2]}`;v.forEach((p,k)=>{q+=`&vp${k?k+1:''}=${p[1]},${p[2]}`});return "kakaomap://route?"+q+"&by=FOOT"}
 function naver(pts){const d=pts[pts.length-1],v=pts.slice(0,-1);let q=`dlat=${d[1]}&dlng=${d[2]}&dname=${encodeURIComponent(d[0])}`;v.forEach((p,k)=>{q+=`&v${k+1}lat=${p[1]}&v${k+1}lng=${p[2]}&v${k+1}name=${encodeURIComponent(p[0])}`});return "nmap://route/walk?"+q+"&appname=runway"}
 // ---- geo
 const rad=x=>x*Math.PI/180;
@@ -347,11 +348,11 @@ function nextFrom(c,cur){
  return best;
 }
 function show(i,cur){
- const c=active(),P=c.pts,pts=P.slice(i,i+6),end=pts[pts.length-1];
+ const c=active(),P=c.pts,pts=P.slice(i,i+3),end=pts[pts.length-1];
  $('rt').innerHTML=pts.length>1?`<mark>${esc(P[i][0])}</mark> 부터 → ${esc(end[0])}`:`<mark>${esc(end[0])}</mark>`;
  const more=P.length-(i+pts.length);
  $('rs').textContent=`경유 ${pts.length-1}곳`+(P[i][4]?` · ${P[i][4]}`:'')+(more>0?` · 이 안내가 끝나면 다시 눌러요 (남은 지점 ${more}곳)`:'');
- $('lk').href=kakao(cur,pts);$('ln').href=naver(pts);
+ $('lk').href=kakaoApp(pts);$('lk').dataset.web=kakao(cur,pts);$('ln').href=naver(pts);
  $('res').classList.add('on');$('res').scrollIntoView({behavior:'smooth',block:'center'});
  LS.set('runway.prog.'+c.id,i);drawMap();
 }
@@ -399,6 +400,7 @@ new ResizeObserver(drawMap).observe($('map'));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addTab'){openSheet();return}activeId=b.dataset.id;LS.set('runway.active',activeId);render()});
 $('auto').addEventListener('click',()=>locate(cur=>show(nextFrom(active(),cur),cur)));
 $('fab').addEventListener('click',()=>$('auto').click());
+$('lk').addEventListener('click',()=>{const web=$('lk').dataset.web;if(!web)return;const t0=Date.now();setTimeout(()=>{if(document.visibilityState==='visible'&&Date.now()-t0<2500)location.href=web},1600)});
 $('cps').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;locate(cur=>show(i,cur))});
 // ---- create sheet
 let startPt=null,mode='loop',opts=[],pick=null;
